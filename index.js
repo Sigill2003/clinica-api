@@ -45,6 +45,13 @@ app.get('/api/citas', (req, res) => {
     res.json(results);
   });
 });
+app.delete('/api/citas/:id', (req, res) => {
+  const { id } = req.params;
+  db.query('DELETE FROM citas WHERE id = ?', [id], (err, result) => {
+    if (err) return res.status(500).json({ error: 'Error al eliminar la cita' });
+    res.json({ mensaje: 'Cita eliminada correctamente' });
+  });
+});
 
 app.listen(PORT, () => {
   console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
