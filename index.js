@@ -2,8 +2,11 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 const db = require('./db');
+const crearTablas = require('./init');
 
 const app = express();
+crearTablas()
+
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
