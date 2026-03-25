@@ -1,0 +1,189 @@
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="brand-icon">🏥</div>
+    <span class="brand-name">Medi<span>Gestión</span></span>
+  </div>
+  <div class="nav-links">
+    <button class="btn-citas" (click)="irACitas()">📅 Citas Médicas</button>
+  </div>
+  <div class="user-area" *ngIf="user$ | async as user">
+    <span class="user-greeting">Hola, <strong>{{ user.displayName }}</strong></span>
+    <button class="logout-btn" (click)="logout()">Cerrar Sesión</button>
+  </div>
+</nav>
+
+<div class="main-content">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div class="stat-info">
+          <h4>{{ pacientes.length }}</h4>
+          <p>Total Pacientes</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-info">
+          <h4>Activo</h4>
+          <p>Estado del sistema</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🔒</div>
+        <div class="stat-info">
+          <h4>Seguro</h4>
+          <p>Datos encriptados</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card-header">
+      <h4>Lista de Pacientes <span class="count-badge">{{ pacientes.length }}</span></h4>
+      <div class="export-btns">
+        <button class="btn-export excel" (click)="exportarExcel()">📊 Excel</button>
+        <button class="btn-export pdf" (click)="exportarPDF()">📄 PDF</button>
+      </div>
+    </div>
+    <!-- GRÁFICAS -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h4>📅 Pacientes por Año de Nacimiento</h4>
+        </div>
+        <div class="chart-card-body">
+          <canvas id="chartAnio"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h4>📊 Resumen General</h4>
+        </div>
+        <div class="chart-card-body">
+          <canvas id="chartResumen"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-header">
+        <div class="header-icon">{{ editingId ? '✏️' : '➕' }}</div>
+        <h4>{{ editingId ? 'Editar Paciente' : 'Nuevo Paciente' }}</h4>
+      </div>
+      <div class="form-card-body">
+        <form [formGroup]="pacienteForm" (ngSubmit)="onSubmit()">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nombre *</label>
+              <input type="text" class="form-control" formControlName="nombre" placeholder="Ej: Juan"
+                [class.is-invalid]="pacienteForm.get('nombre')?.invalid && pacienteForm.get('nombre')?.touched">
+              <div class="invalid-feedback"
+                *ngIf="pacienteForm.get('nombre')?.errors?.['required'] && pacienteForm.get('nombre')?.touched">El
+                nombre es requerido</div>
+              <div class="invalid-feedback"
+                *ngIf="pacienteForm.get('nombre')?.errors?.['minlength'] && pacienteForm.get('nombre')?.touched">Mínimo
+                3 caracteres</div>
+              <div class="invalid-feedback"
+                *ngIf="pacienteForm.get('nombre')?.errors?.['pattern'] && pacienteForm.get('nombre')?.touched">Solo se
+                permiten letras</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Apellidos *</label>
+              <input type="text" class="form-control" formControlName="apellidos" placeholder="Ej: García López"
+                [class.is-invalid]="pacienteForm.get('apellidos')?.invalid && pacienteForm.get('apellidos')?.touched">
+              <div class="invalid-feedback"
+                *ngIf="pacienteForm.get('apellidos')?.errors?.['required'] && pacienteForm.get('apellidos')?.touched">
+                Los apellidos son requeridos</div>
+              <div class="invalid-feedback"
+                *ngIf="pacienteForm.get('apellidos')?.errors?.['pattern'] && pacienteForm.get('apellidos')?.touched">
+                Solo se permiten letras</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fecha de Nacimiento *</label>
+              <input type="date" class="form-control" formControlName="fechaNacimiento"
+                [class.is-invalid]="pacienteForm.get('fechaNacimiento')?.invalid && pacienteForm.get('fechaNacimiento')?.touched">
+              <div class="invalid-feedback"
+                *ngIf="pacienteForm.get('fechaNacimiento')?.errors?.['required'] && pacienteForm.get('fechaNacimiento')?.touched">
+                La fecha es requerida</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Correo Electrónico *</label>
+              <input type="email" class="form-control" formControlName="correoElectronico"
+                placeholder="correo@ejemplo.com"
+                [class.is-invalid]="pacienteForm.get('correoElectronico')?.invalid && pacienteForm.get('correoElectronico')?.touched">
+              <div class="invalid-feedback"
+                *ngIf="pacienteForm.get('correoElectronico')?.errors?.['required'] && pacienteForm.get('correoElectronico')?.touched">
+                El correo es requerido</div>
+              <div class="invalid-feedback"
+                *ngIf="pacienteForm.get('correoElectronico')?.errors?.['email'] && pacienteForm.get('correoElectronico')?.touched">
+                Formato inválido</div>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">Domicilio Completo *</label>
+              <textarea class="form-control" formControlName="domicilio" rows="2"
+                placeholder="Calle, número, colonia..."
+                [class.is-invalid]="pacienteForm.get('domicilio')?.invalid && pacienteForm.get('domicilio')?.touched"></textarea>
+              <div class="invalid-feedback"
+                *ngIf="pacienteForm.get('domicilio')?.errors?.['required'] && pacienteForm.get('domicilio')?.touched">El
+                domicilio es requerido</div>
+            </div>
+          </div>
+          <div class="btn-actions">
+            <button type="submit" class="btn-save">{{ editingId ? '💾 Actualizar' : '✅ Guardar Paciente' }}</button>
+            <button type="button" class="btn-cancel" (click)="resetForm()" *ngIf="editingId">✕ Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- BARRA DE BÚSQUEDA -->
+    <div class="search-bar">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" placeholder="Buscar por nombre, apellidos, correo o domicilio..."
+          (input)="onSearch($event)">
+      </div>
+      <div class="search-results" *ngIf="searchTerm">
+        {{ pacientesFiltrados.length }} resultado(s) encontrado(s)
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <h4>Lista de Pacientes <span class="count-badge">{{ pacientes.length }}</span></h4>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Apellidos</th>
+              <th>Fecha Nac.</th>
+              <th>Domicilio</th>
+              <th>Correo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let paciente of pacientesFiltrados">
+              <td class="name-cell">{{ paciente.nombre }}</td>
+              <td>{{ paciente.apellidos }}</td>
+              <td>{{ paciente.fechaNacimiento | date:'dd/MM/yyyy' }}</td>
+              <td>{{ paciente.domicilio }}</td>
+              <td class="email-cell">{{ paciente.correoElectronico | emailFormat }}</td>
+              <td>
+                <button class="btn-edit" (click)="editPaciente(paciente)">✏️ Editar</button>
+                <button class="btn-delete" (click)="deletePaciente(paciente.id)">🗑️ Eliminar</button>
+              </td>
+            </tr>
+            <tr class="empty-row" *ngIf="pacientesFiltrados.length === 0">
+              <td colspan="6">
+                <span class="empty-icon">{{ searchTerm ? '🔍' : '🏥' }}</span>
+                {{ searchTerm ? 'Sin resultados para "' + searchTerm + '"' : 'No hay pacientes registrados' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>

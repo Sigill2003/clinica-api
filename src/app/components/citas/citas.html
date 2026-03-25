@@ -1,0 +1,111 @@
+<div class="citas-container">
+  <nav class="navbar">
+    <div class="brand">
+      <span class="brand-icon">🏥</span>
+      <span class="brand-name">MediGestión</span>
+    </div>
+    <button class="btn-volver" (click)="volver()">← Volver</button>
+  </nav>
+
+  <div class="main-content">
+    <div class="form-card">
+      <div class="form-header">
+        <span>📅</span>
+        <h2>Agendar Cita Médica</h2>
+      </div>
+
+      <div class="alert-success" *ngIf="mensajeExito">{{ mensajeExito }}</div>
+      <div class="alert-error" *ngIf="mensajeError">{{ mensajeError }}</div>
+
+      <form [formGroup]="citaForm" (ngSubmit)="onSubmit()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>NOMBRE DEL PACIENTE *</label>
+            <input type="text" formControlName="paciente_nombre" placeholder="Ej: Juan">
+            <span class="error" *ngIf="citaForm.get('paciente_nombre')?.invalid && citaForm.get('paciente_nombre')?.touched">
+              El nombre es requerido
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label>CORREO DEL PACIENTE *</label>
+            <input type="email" formControlName="paciente_correo" placeholder="correo@ejemplo.com">
+            <span class="error" *ngIf="citaForm.get('paciente_correo')?.invalid && citaForm.get('paciente_correo')?.touched">
+              Correo inválido
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label>DOCTOR *</label>
+            <input type="text" formControlName="doctor" placeholder="Ej: Dr. García">
+            <span class="error" *ngIf="citaForm.get('doctor')?.invalid && citaForm.get('doctor')?.touched">
+              El doctor es requerido
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label>ESPECIALIDAD *</label>
+            <select formControlName="especialidad_id">
+              <option value="">Selecciona una especialidad</option>
+              <option *ngFor="let esp of especialidades" [value]="esp.id">
+                {{ esp.nombre }}
+              </option>
+            </select>
+            <span class="error" *ngIf="citaForm.get('especialidad_id')?.invalid && citaForm.get('especialidad_id')?.touched">
+              La especialidad es requerida
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label>FECHA Y HORA *</label>
+            <input type="datetime-local" formControlName="fecha_cita">
+            <span class="error" *ngIf="citaForm.get('fecha_cita')?.invalid && citaForm.get('fecha_cita')?.touched">
+              La fecha es requerida
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label>MOTIVO DE LA CITA *</label>
+            <input type="text" formControlName="motivo" placeholder="Ej: Revisión general">
+            <span class="error" *ngIf="citaForm.get('motivo')?.invalid && citaForm.get('motivo')?.touched">
+              El motivo es requerido
+            </span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="citaForm.invalid || cargando">
+          {{ cargando ? 'Guardando...' : 'Agendar Cita' }}
+        </button>
+      </form>
+    </div>
+
+    <div class="table-card" *ngIf="citas.length > 0">
+      <div class="table-header">
+        <h3>📋 Citas Registradas</h3>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th>Doctor</th>
+            <th>Especialidad</th>
+            <th>Fecha</th>
+            <th>Motivo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cita of citas">
+            <td>{{ cita.paciente_nombre }}</td>
+            <td>{{ cita.doctor }}</td>
+            <td>{{ cita.especialidad_nombre }}</td>
+            <td>{{ cita.fecha_cita | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ cita.motivo }}</td>
+            <td>
+              <button class="btn-delete" (click)="eliminarCita(cita.id!)">🗑️ Cancelar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
