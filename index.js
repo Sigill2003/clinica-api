@@ -56,6 +56,22 @@ app.delete('/api/citas/:id', (req, res) => {
   });
 });
 
+// PUT /api/citas/:id - Editar una cita
+app.put('/api/citas/:id', (req, res) => {
+  const { id } = req.params;
+  const { paciente_nombre, paciente_correo, doctor, especialidad_id, fecha_cita, motivo } = req.body;
+
+  const sql = `UPDATE citas 
+    SET paciente_nombre=?, paciente_correo=?, doctor=?, 
+        especialidad_id=?, fecha_cita=?, motivo=?
+    WHERE id=?`;
+
+  db.query(sql, [paciente_nombre, paciente_correo, doctor, especialidad_id, fecha_cita, motivo, id], (err, result) => {
+    if (err) return res.status(500).json({ error: 'Error al actualizar la cita' });
+    res.json({ mensaje: 'Cita actualizada correctamente' });
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
 });
